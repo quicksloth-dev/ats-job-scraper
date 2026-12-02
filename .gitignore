@@ -1,0 +1,10 @@
+# Output of the scripts
+*.csv
+seen_jobs.json
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
