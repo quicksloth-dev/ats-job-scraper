@@ -1,7 +1,7 @@
 ---
 name: apify-ats-jobs
-description: "Pull live job postings from company career sites on Greenhouse, Lever, Ashby and Workday, plus remote jobs from Remote OK, with three pay-per-event Apify Actors (quicksloth/ats-jobs-scraper, quicksloth/workday-jobs-scraper, quicksloth/remoteok-jobs-scraper). One output schema for the four ATS: title, locations, remote and workplace type, posted date, apply URL and employer-published salary (no salary on Workday), plus a per-company run summary. Use when the user asks to scrape a company's careers page, watch competitors' hiring, get only the postings that are new or changed since the last run, export ATS jobs to CSV or JSON, or build a job alert for a list of companies. Not for LinkedIn, Indeed or Glassdoor, and not a search across all employers."
-author: "Quicksloth (routed Actors are built by the author and are paid per job saved; no affiliate parameters)"
+description: Pull live job postings from company career sites on Greenhouse, Lever, Ashby and Workday (the Workday Actor is under maintenance, see the Workday note in the skill), plus remote jobs from Remote OK, with three pay-per-event Apify Actors (quicksloth/ats-jobs-scraper, quicksloth/workday-jobs-scraper, quicksloth/remoteok-jobs-scraper). One output schema for the four ATS with title, locations, remote and workplace type, posted date, apply URL and employer-published salary (none on Workday), plus a per-company run summary. Use when the user asks to scrape a company's careers page, watch competitors' hiring, get only the postings that are new or changed since the last run, export ATS jobs to CSV or JSON, or build a job alert for a list of companies. Not for LinkedIn, Indeed or Glassdoor, and not a search across all employers.
+author: Quicksloth (routes to paid Actors built by the author; no affiliate parameters)
 author_url: https://quicksloth.dev/apify/
 metadata:
   category: data-extraction
@@ -52,7 +52,10 @@ Out of scope (the boundary):
 
 ## Workflow
 
-1. **Find the board.** Ask for, or look up, each company's careers page and open one job: the address shows the ATS.
+1. **Check whether an Actor is needed.** For one board read once, the vendor's free public job-board API may be
+   enough: say so and point to [references/free-endpoints.md](references/free-endpoints.md). Use the Actors for
+   several boards, only-new runs, schedules or one table across ATS.
+2. **Find the board.** Ask for, or look up, each company's careers page and open one job: the address shows the ATS.
    `job-boards.greenhouse.io/<board>`, `jobs.lever.co/<board>` and `jobs.ashbyhq.com/<board>` go to
    `quicksloth/ats-jobs-scraper`; `<company>.wd<N>.myworkdayjobs.com/<site>` and
    `wd<N>.myworkdaysite.com/recruiting/<company>/<site>` go to `quicksloth/workday-jobs-scraper` (under maintenance: see
@@ -60,7 +63,7 @@ Out of scope (the boundary):
    tag go to `quicksloth/remoteok-jobs-scraper`. Full table in [references/actor-index.md](references/actor-index.md).
    Prefer board URLs or `ats:board` names (`ashby:ramp`) to plain company names: names are guessed and two companies
    can share one.
-2. **Build the input from the live schema**, not from memory (no `--json` here: with it the CLI prints the whole Actor
+3. **Build the input from the live schema**, not from memory (no `--json` here: with it the CLI prints the whole Actor
    object instead of the schema):
 
    ```bash
@@ -69,10 +72,10 @@ Out of scope (the boundary):
      2>/dev/null
    ```
 
-3. **Always set a cap and agree on the cost.** Runs started from the CLI, the API or MCP have no job limit of their own
+4. **Always set a cap and agree on the cost.** Runs started from the CLI, the API or MCP have no job limit of their own
    apart from 100 jobs per run on the free Apify plan (the 500 in the Console form is only a prefill): set `maxJobs`
    (`maxResults` for Remote OK). Estimate the cost and follow the thresholds in Cost.
-4. **Run, then read the rows and the summary.** The call command below returns the run as JSON, with
+5. **Run, then read the rows and the summary.** The call command below returns the run as JSON, with
    `defaultDatasetId` (the jobs) and `defaultKeyValueStoreId` (the summary under the key `OUTPUT`). Report how many jobs
    came back, which companies failed and why, and whether a limit cut the results: check both `stoppedBecause` and each
    company's `error` field.
